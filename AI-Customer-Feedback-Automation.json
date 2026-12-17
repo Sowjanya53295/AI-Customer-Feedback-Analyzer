@@ -1,0 +1,383 @@
+{
+  "name": "AI Customer Feedback Analyzer",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Customer Feedback Form",
+        "formDescription": "Please share your experience with our product or service. Your feedback helps us improve.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Customer Name",
+              "fieldName": "customer_name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Email Address",
+              "fieldType": "email",
+              "fieldName": "email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Rating (1–5)",
+              "fieldType": "dropdown",
+              "fieldName": "rating",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "1"
+                  },
+                  {
+                    "option": "2"
+                  },
+                  {
+                    "option": "3"
+                  },
+                  {
+                    "option": "4"
+                  },
+                  {
+                    "option": "5"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Describe Your Experience",
+              "fieldType": "textarea",
+              "fieldName": "feedback",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.8,
+      "position": [
+        -544,
+        -16
+      ],
+      "id": "a2333105-fc29-4273-a888-e418d405f706",
+      "name": "On form submission"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "AI Customer Feedback Tracker",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/REPLACE_WITH_YOUR_GOOGLE_SHEET_ID/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Feedback"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Customer_Name": "={{ $('On form submission').item.json.customer_name }}",
+            "Email": "={{ $('On form submission').item.json.email }}",
+            "Rating": "={{ $('On form submission').item.json.rating }}",
+            "Feedback": "={{ $('On form submission').item.json.feedback }}",
+            "Sentiment": "={{ $json.output.sentiment }}",
+            "Category": "={{ $json.output.category }}",
+            "Priority": "={{ $json.output.priority }}",
+            "AI_Summary": "={{ $json.output.summary }}",
+            "Escalation_Required": "={{ $json.output.escalation_required }}",
+            "Escalation_Status": "={{ $json.output.escalation_required ? 'Pending Review' : 'Not Required' }}",
+            "Submitted_At": "={{ $('On form submission').item.json.submittedAt }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Customer_Name",
+              "displayName": "Customer_Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Rating",
+              "displayName": "Rating",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Feedback",
+              "displayName": "Feedback",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Sentiment",
+              "displayName": "Sentiment",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Category",
+              "displayName": "Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Priority",
+              "displayName": "Priority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "AI_Summary",
+              "displayName": "AI_Summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Escalation_Required",
+              "displayName": "Escalation_Required",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Escalation_Status",
+              "displayName": "Escalation_Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Submitted_At",
+              "displayName": "Submitted_At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -112,
+        -16
+      ],
+      "id": "b0167fc0-56cf-4801-82b2-2b2aa36ae0d5",
+      "name": "Append row in sheet"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Analyze this customer feedback:\n\nCustomer Name: {{ $json.customer_name }}\nRating: {{ $json.rating }}\nFeedback: {{ $json.feedback }}\n\nReturn:\n1. Sentiment: Positive, Neutral, or Negative\n2. Category: Product, Delivery, Payment, Customer Support, or Other\n3. Priority: Low, Medium, or High\n4. Summary: A short summary of the feedback\n5. Escalation Required: true or false\n\nEscalate negative feedback or urgent customer issues.\nReturn the result clearly in JSON format.",
+        "hasOutputParser": true,
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        -400,
+        -16
+      ],
+      "id": "f8fc7981-6e4e-45a5-b64c-3a9bbcdb46bb",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        -384,
+        160
+      ],
+      "id": "a7552403-6595-4ec3-9ead-e20aeed4bef1",
+      "name": "Google Gemini Chat Model"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "a7147cc5-7d3a-4f64-9200-308e0f96bec8",
+              "leftValue": "={{ $('Basic LLM Chain').item.json.output.escalation_required }}",
+              "rightValue": "true",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        64,
+        -16
+      ],
+      "id": "081ca640-1ae3-4f7c-a115-d22e23f4563e",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "sendTo": "REPLACE_WITH_ALERT_RECIPIENT_EMAIL",
+        "subject": "🚨 HIGH PRIORITY | Customer Feedback Escalation Alert",
+        "message": "=\n<!DOCTYPE html>\n<html>\n<head>\n  <style>\n    body {\n      margin: 0;\n      padding: 20px;\n      background: #f3f4f6;\n      font-family: Arial, sans-serif;\n      color: #333;\n    }\n    .container {\n      max-width: 600px;\n      margin: auto;\n      background: #ffffff;\n      border-radius: 12px;\n      overflow: hidden;\n      border: 1px solid #e5e7eb;\n    }\n    .header {\n      background: #b91c1c;\n      color: white;\n      padding: 25px;\n      text-align: center;\n    }\n    .header h2 {\n      margin: 0;\n      font-size: 22px;\n    }\n    .content {\n      padding: 25px;\n    }\n    .alert {\n      background: #fee2e2;\n      color: #991b1b;\n      padding: 12px;\n      border-radius: 6px;\n      font-weight: bold;\n      margin-bottom: 20px;\n    }\n    .details {\n      width: 100%;\n      border-collapse: collapse;\n    }\n    .details td {\n      padding: 12px 8px;\n      border-bottom: 1px solid #e5e7eb;\n      font-size: 14px;\n      vertical-align: top;\n    }\n    .details td:first-child {\n      font-weight: bold;\n      width: 35%;\n      color: #555;\n    }\n    .feedback {\n      background: #f9fafb;\n      padding: 15px;\n      border-left: 4px solid #dc2626;\n      margin-top: 20px;\n      line-height: 1.6;\n    }\n    .priority {\n      color: #b91c1c;\n      font-weight: bold;\n    }\n    .footer {\n      background: #f9fafb;\n      padding: 18px;\n      text-align: center;\n      font-size: 12px;\n      color: #6b7280;\n    }\n  </style>\n</head>\n<body>\n  <div class=\"container\">\n    <div class=\"header\">\n      <h2>Customer Feedback Escalation</h2>\n      <p>AI-Powered Feedback Monitoring System</p>\n    </div>\n\n    <div class=\"content\">\n      <div class=\"alert\">\n        ⚠ HIGH PRIORITY — Immediate Review Required\n      </div>\n\n      <p>Hello Team,</p>\n      <p>A customer issue has been flagged for escalation.\n      Please review the details below.</p>\n\n      <table class=\"details\">\n        <tr>\n          <td>Customer Name</td>\n          <td>{{ $('On form submission').item.json.customer_name }}</td>\n        </tr>\n        <tr>\n          <td>Email</td>\n          <td>{{ $('On form submission').item.json.email }}</td>\n        </tr>\n        <tr>\n          <td>Rating</td>\n          <td>{{ $('On form submission').item.json.rating }} / 5</td>\n        </tr>\n        <tr>\n          <td>Sentiment</td>\n          <td>{{ $('Basic LLM Chain').item.json.output.sentiment }}</td>\n        </tr>\n        <tr>\n          <td>Category</td>\n          <td>{{ $('Basic LLM Chain').item.json.output.category }}</td>\n        </tr>\n        <tr>\n          <td>Priority</td>\n          <td class=\"priority\">{{ $('Basic LLM Chain').item.json.output.priority }}</td>\n        </tr>\n      </table>\n\n      <div class=\"feedback\">\n        <strong>Customer Feedback</strong>\n        <p>{{ $('On form submission').item.json.feedback }}</p>\n      </div>\n\n      <div class=\"feedback\">\n        <strong>AI Summary</strong>\n        <p>{{ $('Basic LLM Chain').item.json.output.summary }}</p>\n      </div>\n\n      <p><strong>Escalation Status:</strong>\n      Pending Review</p>\n\n      <p>Please investigate this issue and take appropriate action.</p>\n    </div>\n\n    <div class=\"footer\">\n      This is an automated notification from the\n      AI Customer Feedback Analyzer workflow.\n      <br><br>\n      Human review is required before taking action.\n    </div>\n  </div>\n</body>\n</html>\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        320,
+        -32
+      ],
+      "id": "c038232d-587d-4231-aad3-431cee04602a",
+      "name": "Send a message"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"sentiment\": \"Negative\",\n  \"category\": \"Customer Support\",\n  \"priority\": \"High\",\n  \"summary\": \"Customer reported an unresolved issue.\",\n  \"escalation_required\": true\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        -240,
+        208
+      ],
+      "id": "1dbd6c9a-a9f5-4c53-9406-f670af7865b8",
+      "name": "Structured Output Parser"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "meta": {},
+  "nodeGroups": [],
+  "tags": []
+}
